@@ -278,7 +278,10 @@ Exemples de services : attribution d’adresses IP (DHCP), résolution de noms (
 ---
 
 
-![image](./screenshots/Ex3.png)# 🌐 Configuration d'un Routeur avec Packet Tracer
+![image](./screenshots/Ex3.png)
+# 🧪  Exercice 4  :Configuration d'un Routeur avec Packet Tracer
+
+
 
 ## 🎯 Objectif de l'exercice
 Connecter deux PC situés sur des sous-réseaux différents via un routeur et configurer la communication entre eux.
