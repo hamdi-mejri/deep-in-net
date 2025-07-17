@@ -278,8 +278,185 @@ Exemples de services : attribution d’adresses IP (DHCP), résolution de noms (
 ---
 
 
-![image](./screenshots/Ex2.png)
-## Exo04
+![image](./screenshots/Ex3.png)# 🌐 Configuration d'un Routeur avec Packet Tracer
+
+## 🎯 Objectif de l'exercice
+Connecter deux PC situés sur des sous-réseaux différents via un routeur et configurer la communication entre eux.
+
+## 📊 Topologie réseau
+
+```
+PC0 (192.168.1.2/30) ────── Fa0/0 [ROUTEUR] Fa0/1 ────── PC1 (192.168.2.2/30)
+       │                                                        │
+   Sous-réseau                                             Sous-réseau
+  192.168.1.0/30                                          192.168.2.0/30
+```
+
+### 🔧 Équipements
+- **PC0** : 192.168.1.2/30 (sous-réseau 192.168.1.0/30)
+- **PC1** : 192.168.2.2/30 (sous-réseau 192.168.2.0/30)
+- **Routeur** : Interfaces Fa0/0 et Fa0/1
+
+## ⚙️ Configuration étape par étape
+
+### 1️⃣ Création de la topologie
+1. Ouvrir **Packet Tracer**
+2. Ajouter **2 PC** et **1 routeur** (série 2811 ou similaire)
+3. Connecter **PC0** à l'interface **Fa0/0** du routeur avec un câble droit
+4. Connecter **PC1** à l'interface **Fa0/1** du routeur avec un câble droit
+
+### 2️⃣ Configuration des PC
+
+#### 🖥️ PC0 :
+| Paramètre | Valeur |
+|-----------|--------|
+| **Adresse IP** | `192.168.1.2` |
+| **Masque de sous-réseau** | `255.255.255.252` (/30) |
+| **Passerelle par défaut** | `192.168.1.1` |
+
+#### 🖥️ PC1 :
+| Paramètre | Valeur |
+|-----------|--------|
+| **Adresse IP** | `192.168.2.2` |
+| **Masque de sous-réseau** | `255.255.255.252` (/30) |
+| **Passerelle par défaut** | `192.168.2.1` |
+
+### 3️⃣ Configuration du routeur
+
+#### 🔐 Accès au routeur :
+```cisco
+Router> enable
+Router# configure terminal
+```
+
+#### 🔌 Configuration de l'interface Fa0/0 :
+```cisco
+Router(config)# interface FastEthernet0/0
+Router(config-if)# ip address 192.168.1.1 255.255.255.252
+Router(config-if)# no shutdown
+Router(config-if)# exit
+```
+
+#### 🔌 Configuration de l'interface Fa0/1 :
+```cisco
+Router(config)# interface FastEthernet0/1
+Router(config-if)# ip address 192.168.2.1 255.255.255.252
+Router(config-if)# no shutdown
+Router(config-if)# exit
+```
+
+#### 💾 Sauvegarde de la configuration :
+```cisco
+Router(config)# exit
+Router# copy running-config startup-config
+```
+
+### 4️⃣ Vérification de la configuration
+
+#### ✅ Vérifier les interfaces :
+```cisco
+Router# show ip interface brief
+```
+
+#### 🗺️ Vérifier la table de routage :
+```cisco
+Router# show ip route
+```
+
+#### 🔍 Tester la connectivité :
+- Depuis **PC0** : `ping 192.168.2.2`
+- Depuis **PC1** : `ping 192.168.1.2`
+
+---
+
+## 📚 Concepts théoriques
+
+### 🤖 Qu'est-ce qu'un routeur et quel est son rôle ?
+
+Un **routeur** est un équipement réseau qui fonctionne au niveau 3 (couche réseau) du modèle OSI. Son rôle principal est de :
+
+- 🗺️ **Router les paquets** entre différents réseaux en analysant les adresses IP de destination
+- 🔗 **Interconnecter des réseaux** ayant des adresses IP différentes
+- 🧠 **Prendre des décisions de routage** basées sur sa table de routage
+- 📦 **Fragmenter et reassembler** les paquets si nécessaire
+- 🛡️ **Filtrer le trafic** selon les règles de sécurité configurées
+
+### ⚡ Différences entre commutateur (switch) et routeur
+
+| 📊 Caractéristique | 🔄 Commutateur (Switch) | 🌐 Routeur (Router) |
+|---------------------|-------------------------|-------------------|
+| **🏗️ Couche OSI** | Couche 2 (Liaison de données) | Couche 3 (Réseau) |
+| **🏷️ Adressage** | Adresses MAC | Adresses IP |
+| **🌍 Domaine** | Domaine de diffusion unique | Sépare les domaines de diffusion |
+| **⚙️ Fonction** | Commutation de trames | Routage de paquets |
+| **📍 Portée** | Réseau local (LAN) | Interconnexion de réseaux |
+| **📋 Table** | Table d'adresses MAC | Table de routage |
+
+### 🏗️ Couche OSI du routeur
+
+Le routeur opère principalement à la **couche 3 (Réseau)** du modèle OSI car :
+
+- 🔍 Il analyse les **adresses IP** des paquets
+- 🎯 Il prend des **décisions de routage** basées sur les adresses réseau
+- 📊 Il maintient une **table de routage** avec les informations sur les réseaux accessibles
+- ✏️ Il peut modifier l'**en-tête IP** (TTL, fragmentation, etc.)
+
+> **💡 Note :** Le routeur interagit aussi avec :
+> - **Couche 1 (Physique)** : Transmission des signaux électriques
+> - **Couche 2 (Liaison)** : Gestion des trames Ethernet sur chaque interface
+
+---
+
+## 🔍 Analyse des sous-réseaux
+
+### 🌐 Sous-réseau 192.168.1.0/30 :
+| Élément | Valeur |
+|---------|--------|
+| **🏠 Adresse réseau** | `192.168.1.0` |
+| **🎭 Masque** | `255.255.255.252` |
+| **✅ Adresses utilisables** | `192.168.1.1` et `192.168.1.2` |
+| **📢 Adresse de diffusion** | `192.168.1.3` |
+
+### 🌐 Sous-réseau 192.168.2.0/30 :
+| Élément | Valeur |
+|---------|--------|
+| **🏠 Adresse réseau** | `192.168.2.0` |
+| **🎭 Masque** | `255.255.255.252` |
+| **✅ Adresses utilisables** | `192.168.2.1` et `192.168.2.2` |
+| **📢 Adresse de diffusion** | `192.168.2.3` |
+
+---
+
+## 🛠️ Dépannage courant
+
+### ⚠️ Problèmes possibles :
+
+1. **🔴 Interfaces down** : Vérifier `no shutdown`
+2. **🔧 Mauvaise configuration IP** : Vérifier les adresses et masques
+3. **🚪 Pas de passerelle** : Configurer la passerelle par défaut sur les PC
+4. **🔌 Câblage incorrect** : Utiliser des câbles droits pour PC-Routeur
+
+### 🔧 Commandes de diagnostic :
+```cisco
+show ip interface brief
+show ip route
+ping [destination]
+traceroute [destination]
+```
+
+---
+
+## 🎯 Résultat attendu
+
+✅ Après configuration, **PC0** et **PC1** doivent pouvoir communiquer entre eux malgré qu'ils soient sur des sous-réseaux différents, le routeur faisant office de passerelle entre les deux réseaux.
+
+### 🧪 Test de validation :
+- **PC0** peut ping **PC1** : `ping 192.168.2.2` ✅
+- **PC1** peut ping **PC0** : `ping 192.168.1.2` ✅
+
+---
+
+![image](./screenshots/Ex4.png)
 ## Exo05
 ## Exo06
 ## Exo07
