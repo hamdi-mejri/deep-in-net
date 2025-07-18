@@ -651,6 +651,8 @@ Router# show running-config
 - La configuration d'interfaces réseau
 - Les tests de connectivité avec la commande ping
 - L'importance des passerelles par défaut
+
+![image](./screenshots/Ex5.png)
 ## Exo06
 ## Exo07
 ## Exo08
