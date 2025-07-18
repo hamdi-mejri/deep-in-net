@@ -460,7 +460,197 @@ traceroute [destination]
 ---
 
 ![image](./screenshots/Ex4.png)
-## Exo05
+# 🧪  Exercice 5  :Interconnexion de deux sous-réseaux
+
+
+## 📋 Description de l'exercice
+
+L'objectif de cet exercice est de configurer un réseau composé de **deux sous-réseaux** distincts. Chaque sous-réseau contient **5 PC** connectés à un **switch**, et les deux switches sont reliés à un **routeur**. Le but est de permettre la **communication entre les PC des deux sous-réseaux** via le routeur.
+
+## ⚙️ Matériel requis
+
+- **10 ordinateurs** (PC1 à PC10)
+- **2 switches**
+- **1 routeur** (par exemple : Router-PT)
+- **Des câbles droits** (Copper Straight-Through)
+
+## 🔌 Architecture réseau
+
+```
+PC1 ──┐
+PC2 ──┤
+PC3 ──┼── Switch1 ──── GigabitEthernet0/0 ──┐
+PC4 ──┤                                      │
+PC5 ──┘                                      │
+                                         ROUTEUR
+PC6 ──┐                                      │
+PC7 ──┤                                      │
+PC8 ──┼── Switch2 ──── GigabitEthernet0/1 ──┘
+PC9 ──┤
+PC10 ─┘
+```
+
+### Connexions détaillées :
+- **PC1 à PC5** sont connectés à **Switch1**
+- **PC6 à PC10** sont connectés à **Switch2**
+- **Switch1** est connecté à l'interface **GigabitEthernet0/0** du routeur
+- **Switch2** est connecté à l'interface **GigabitEthernet0/1** du routeur
+
+## 📡 Plan d'adressage IP
+
+### ✅ Sous-réseau 1
+- **Plage** : `192.168.1.0/29` (masque : `255.255.255.248`)
+- **Adresses disponibles** : `192.168.1.1` à `192.168.1.6`
+- **Configuration des PC** :
+  - PC1 : `192.168.1.1`
+  - PC2 : `192.168.1.2`
+  - PC3 : `192.168.1.3`
+  - PC4 : `192.168.1.4`
+  - PC5 : `192.168.1.5`
+- **IP du routeur (Gig0/0)** : `192.168.1.6`
+- **Passerelle par défaut** pour PC1–PC5 : `192.168.1.6`
+
+### ✅ Sous-réseau 2
+- **Plage** : `192.168.1.192/27` (masque : `255.255.255.224`)
+- **Adresses disponibles** : `192.168.1.193` à `192.168.1.222`
+- **Configuration des PC** :
+  - PC6 : `192.168.1.193`
+  - PC7 : `192.168.1.198`
+  - PC8 : `192.168.1.195`
+  - PC9 : `192.168.1.196`
+  - PC10 : `192.168.1.197`
+- **IP du routeur (Gig0/1)** : `192.168.1.194`
+- **Passerelle par défaut** pour PC6–PC10 : `192.168.1.194`
+
+## 🔧 Étapes de configuration
+
+### 1. Configuration des PC
+
+Pour chaque PC, aller dans **Desktop > IP Configuration** et configurer :
+
+#### Sous-réseau 1 (PC1 à PC5)
+| PC | Adresse IP | Masque de sous-réseau | Passerelle par défaut |
+|----|------------|----------------------|----------------------|
+| PC1 | 192.168.1.1 | 255.255.255.248 | 192.168.1.6 |
+| PC2 | 192.168.1.2 | 255.255.255.248 | 192.168.1.6 |
+| PC3 | 192.168.1.3 | 255.255.255.248 | 192.168.1.6 |
+| PC4 | 192.168.1.4 | 255.255.255.248 | 192.168.1.6 |
+| PC5 | 192.168.1.5 | 255.255.255.248 | 192.168.1.6 |
+
+#### Sous-réseau 2 (PC6 à PC10)
+| PC | Adresse IP | Masque de sous-réseau | Passerelle par défaut |
+|----|------------|----------------------|----------------------|
+| PC6 | 192.168.1.193 | 255.255.255.224 | 192.168.1.194 |
+| PC7 | 192.168.1.198 | 255.255.255.224 | 192.168.1.194 |
+| PC8 | 192.168.1.195 | 255.255.255.224 | 192.168.1.194 |
+| PC9 | 192.168.1.196 | 255.255.255.224 | 192.168.1.194 |
+| PC10 | 192.168.1.197 | 255.255.255.224 | 192.168.1.194 |
+
+### 2. Configuration du routeur
+
+Accéder au CLI du routeur et exécuter les commandes suivantes :
+
+```bash
+# Entrer en mode configuration
+Router> enable
+Router# configure terminal
+
+# Configuration de l'interface GigabitEthernet0/0 (Sous-réseau 1)
+Router(config)# interface GigabitEthernet0/0
+Router(config-if)# ip address 192.168.1.6 255.255.255.248
+Router(config-if)# no shutdown
+Router(config-if)# exit
+
+# Configuration de l'interface GigabitEthernet0/1 (Sous-réseau 2)
+Router(config)# interface GigabitEthernet0/1
+Router(config-if)# ip address 192.168.1.194 255.255.255.224
+Router(config-if)# no shutdown
+Router(config-if)# exit
+
+# Sortir du mode configuration
+Router(config)# exit
+
+# Sauvegarder la configuration
+Router# write memory
+```
+
+### 3. Vérification de la configuration
+
+#### Vérifier les interfaces du routeur :
+```bash
+Router# show ip interface brief
+```
+
+#### Vérifier la table de routage :
+```bash
+Router# show ip route
+```
+
+## 🧪 Tests de connectivité
+
+### Test 1 : Communication intra-sous-réseau
+Tester la communication entre les PC du même sous-réseau :
+- **PC1** ping **PC5** : `ping 192.168.1.5`
+- **PC6** ping **PC10** : `ping 192.168.1.197`
+
+### Test 2 : Communication inter-sous-réseaux
+Tester la communication entre les PC de sous-réseaux différents :
+- **PC1** ping **PC6** : `ping 192.168.1.193`
+- **PC4** ping **PC9** : `ping 192.168.1.196`
+- **PC5** ping **PC7** : `ping 192.168.1.198`
+
+## ✅ Résultat attendu
+
+- **✓** Les PC du même sous-réseau peuvent se pinguer
+- **✓** La communication inter-sous-réseaux (ex : PC1 ↔ PC6) est possible via le routeur
+- **✓** Le routeur fait office de passerelle entre les deux sous-réseaux
+
+## 🔍 Dépannage
+
+### Problèmes courants et solutions :
+
+1. **Ping échoue entre PC du même sous-réseau**
+   - Vérifier les adresses IP et masques
+   - Vérifier les câbles et connexions
+
+2. **Ping échoue entre sous-réseaux**
+   - Vérifier la configuration des interfaces du routeur
+   - Vérifier que les passerelles par défaut sont correctes
+   - S'assurer que les interfaces du routeur sont activées (`no shutdown`)
+
+3. **Interface du routeur "down"**
+   - Exécuter `no shutdown` sur l'interface concernée
+   - Vérifier les connexions physiques
+
+### Commandes utiles pour le dépannage :
+
+```bash
+# Vérifier l'état des interfaces
+Router# show ip interface brief
+
+# Vérifier la connectivité depuis le routeur
+Router# ping 192.168.1.1
+Router# ping 192.168.1.193
+
+# Afficher la configuration en cours
+Router# show running-config
+```
+
+## 📝 Notes importantes
+
+- Les adresses IP doivent être configurées manuellement sur chaque PC
+- Le routeur doit avoir une interface dans chaque sous-réseau
+- Les switches n'ont pas besoin de configuration IP (ils fonctionnent en couche 2)
+- Toujours sauvegarder la configuration du routeur avec `write memory`
+
+## 🎯 Objectifs pédagogiques
+
+À la fin de cet exercice, vous devriez comprendre :
+- Le concept de sous-réseaux et de masques de sous-réseau
+- Le rôle d'un routeur dans l'interconnexion de réseaux
+- La configuration d'interfaces réseau
+- Les tests de connectivité avec la commande ping
+- L'importance des passerelles par défaut
 ## Exo06
 ## Exo07
 ## Exo08
