@@ -815,5 +815,7 @@ Le routage statique est particulièrement adapté pour :
 - Les liaisons de sauvegarde (backup routes)
 
 Cet exercice démontre l'importance fondamentale du routage dans les réseaux informatiques et constitue une base solide pour comprendre les concepts plus avancés comme le routage dynamique (RIP, OSPF, EIGRP).
+
+![image](./screenshots/Ex6.png)
 ## Exo07
 ## Exo08
