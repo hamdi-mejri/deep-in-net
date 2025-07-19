@@ -653,6 +653,167 @@ Router# show running-config
 - L'importance des passerelles par défaut
 
 ![image](./screenshots/Ex5.png)
-## Exo06
+# 🧪Exercice 6: Routage Statique entre deux Réseaux
+
+## 📋 Description de l'exercice
+
+Cet exercice Packet Tracer illustre les **fondamentaux du routage statique** en simulant la communication entre deux réseaux locaux distincts connectés par une liaison série. L'objectif principal est de comprendre comment configurer manuellement les routes pour permettre la communication inter-réseau.
+
+## 🏗️ Architecture du réseau
+
+### Topologie physique
+```
+[PC1] ---- [Router1] ===== [Router2] ---- [PC2]
+   |           |              |              |
+   |           |              |              |
+192.168.1.0/24 |         10.10.0.0/30      | 192.168.2.0/24
+```
+
+### Configuration des équipements
+
+| Équipement | Interface | Adresse IP | Masque de sous-réseau | Rôle |
+|------------|-----------|------------|----------------------|------|
+| PC1 | Ethernet | 192.168.1.2 | 255.255.255.0 (/24) | Station de travail |
+| Router1 | FastEthernet | 192.168.1.1 | 255.255.255.0 (/24) | Passerelle LAN1 |
+| Router1 | Serial (DCE) | 10.10.0.1 | 255.255.255.252 (/30) | Liaison WAN |
+| Router2 | Serial | 10.10.0.2 | 255.255.255.252 (/30) | Liaison WAN |
+| Router2 | FastEthernet | 192.168.2.254 | 255.255.255.0 (/24) | Passerelle LAN2 |
+| PC2 | Ethernet | 192.168.2.1 | 255.255.255.0 (/24) | Station de travail |
+
+## 🧭 Le rôle des tables de routage
+
+### Qu'est-ce qu'une table de routage ?
+
+Une **table de routage** est une structure de données stockée dans un routeur qui détermine le chemin optimal pour acheminer les paquets vers leur destination. Elle contient des entrées qui associent :
+
+- **Réseau de destination** : Le réseau vers lequel le paquet doit être acheminé
+- **Masque de sous-réseau** : Définit la taille du réseau
+- **Passerelle suivante (Next Hop)** : L'adresse IP du prochain routeur vers la destination
+- **Interface de sortie** : L'interface physique par laquelle envoyer le paquet
+
+### Tables de routage de notre exercice
+
+**Table de routage de Router1 :**
+```
+Réseau de destination    Masque           Passerelle suivante    Interface
+192.168.1.0             255.255.255.0    Directement connecté   FastEthernet
+10.10.0.0               255.255.255.252  Directement connecté   Serial
+192.168.2.0             255.255.255.0    10.10.0.2             Serial
+```
+
+**Table de routage de Router2 :**
+```
+Réseau de destination    Masque           Passerelle suivante    Interface
+192.168.2.0             255.255.255.0    Directement connecté   FastEthernet
+10.10.0.0               255.255.255.252  Directement connecté   Serial
+192.168.1.0             255.255.255.0    10.10.0.1             Serial
+```
+
+## ⚠️ Problèmes rencontrés et solutions
+
+### Problème 1 : Absence de communication inter-réseau
+
+**Symptôme :** PC1 ne peut pas pinguer PC2 et vice versa
+
+**Cause :** Sans configuration de routage statique, chaque routeur ne connaît que ses réseaux directement connectés. Router1 ne sait pas comment atteindre le réseau 192.168.2.0/24, et Router2 ne sait pas comment atteindre le réseau 192.168.1.0/24.
+
+**Solution appliquée :**
+- Sur Router1 : `ip route 192.168.2.0 255.255.255.0 10.10.0.2`
+- Sur Router2 : `ip route 192.168.1.0 255.255.255.0 10.10.0.1`
+
+### Problème 2 : Configuration incorrecte des passerelles
+
+**Symptôme :** Les PC peuvent communiquer localement mais pas à l'extérieur de leur réseau
+
+**Cause :** Passerelle par défaut mal configurée sur les PC ou interfaces routeur mal adressées
+
+**Solutions :**
+- Vérifier que PC1 a 192.168.1.1 comme passerelle par défaut
+- Vérifier que PC2 a 192.168.2.254 comme passerelle par défaut
+- S'assurer que les interfaces des routeurs sont dans les bons réseaux
+
+### Problème 3 : Liaison série non fonctionnelle
+
+**Symptôme :** Les routeurs ne peuvent pas se pinguer mutuellement
+
+**Cause :** Configuration incorrecte de la liaison série ou clock rate manquant
+
+**Solutions :**
+- Configurer le clock rate sur l'interface DCE (Router1) : `clock rate 64000`
+- Vérifier que les deux interfaces série sont activées : `no shutdown`
+- S'assurer que les adresses IP de la liaison WAN sont dans le même réseau
+
+## 🔧 Commandes de configuration détaillées
+
+### Configuration de Router1
+```cisco
+Router1(config)# interface fastethernet 0/0
+Router1(config-if)# ip address 192.168.1.1 255.255.255.0
+Router1(config-if)# no shutdown
+
+Router1(config-if)# interface serial 0/0/0
+Router1(config-if)# ip address 10.10.0.1 255.255.255.252
+Router1(config-if)# clock rate 64000
+Router1(config-if)# no shutdown
+
+Router1(config)# ip route 192.168.2.0 255.255.255.0 10.10.0.2
+```
+
+### Configuration de Router2
+```cisco
+Router2(config)# interface fastethernet 0/0
+Router2(config-if)# ip address 192.168.2.254 255.255.255.0
+Router2(config-if)# no shutdown
+
+Router2(config-if)# interface serial 0/0/0
+Router2(config-if)# ip address 10.10.0.2 255.255.255.252
+Router2(config-if)# no shutdown
+
+Router2(config)# ip route 192.168.1.0 255.255.255.0 10.10.0.1
+```
+
+## 📊 Vérification et tests
+
+### Commandes de diagnostic
+- `show ip route` : Affiche la table de routage complète
+- `show ip interface brief` : Vérifie l'état des interfaces
+- `ping [adresse_destination]` : Test de connectivité
+- `tracert [adresse_destination]` : Trace le chemin des paquets
+
+### Tests de connectivité attendus
+1. **PC1 → PC2** : `ping 192.168.2.1` ✅ Succès
+2. **PC2 → PC1** : `ping 192.168.1.2` ✅ Succès
+3. **PC1 → Router2** : `ping 192.168.2.254` ✅ Succès
+4. **PC2 → Router1** : `ping 192.168.1.1` ✅ Succès
+
+## 🎯 Conclusion : L'importance du routage statique
+
+### Avantages du routage statique
+
+**Contrôle total** : L'administrateur définit explicitement chaque route, offrant une maîtrise complète du flux de données.
+
+**Sécurité renforcée** : Pas d'échange automatique d'informations de routage, réduisant les risques de sécurité.
+
+**Utilisation minimale des ressources** : Aucun protocole de routage dynamique ne consomme de bande passante ou de CPU.
+
+**Prévisibilité** : Le chemin des paquets est déterministe et ne change pas automatiquement.
+
+### Limitations à considérer
+
+**Maintenance manuelle** : Toute modification de topologie nécessite une reconfiguration manuelle.
+
+**Scalabilité limitée** : Devient complexe à gérer sur de grands réseaux.
+
+**Absence de tolérance aux pannes** : Pas de basculement automatique en cas de panne d'une liaison.
+
+### Applications pratiques
+
+Le routage statique est particulièrement adapté pour :
+- Les petits réseaux avec une topologie stable
+- Les connexions vers des réseaux externes spécifiques
+- Les environnements où la sécurité prime sur la flexibilité
+- Les liaisons de sauvegarde (backup routes)
+
+Cet exercice démontre l'importance fondamentale du routage dans les réseaux informatiques et constitue une base solide pour comprendre les concepts plus avancés comme le routage dynamique (RIP, OSPF, EIGRP).
 ## Exo07
 ## Exo08
