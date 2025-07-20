@@ -1017,4 +1017,270 @@ show protocols
 
 
 ![image](./screenshots/Ex7.png)
-## Exo08
+# 🧪 Exercice 8: Configuration Réseau 3 Routeurs 
+
+## 📋 Vue d'ensemble du projet
+
+Ce projet consiste à configurer un réseau de 3 routeurs interconnectés avec des sous-réseaux locaux, permettant la communication entre tous les PC des différents réseaux.
+
+## 🏗️ Architecture du réseau
+
+```
+                          🌟 TOPOLOGIE RÉSEAU COMPLÈTE 🌟
+                        ═══════════════════════════════════
+
+┌─────────────┐                 ┌─────────────┐                 ┌─────────────┐
+│  🔷 R1 🔷   │◄────────────────┤  🔷 R2 🔷   ├────────────────►│  🔷 R3 🔷   │
+│             │   📡 Série      │             │   📡 Série      │             │
+│ Fa0/0:      │    10.10.0.0/30 │ Se2/0  Se3/0│    10.10.2.0/30 │        Fa0/0│
+│192.168.1.193│                 │10.10.0.2    │                 │192.168.3.161│
+│             │                 │             │                 │             │
+│ Se2/0:      │                 │ Fa0/0:      │                 │      Se3/0: │
+│ 10.10.0.1   │                 │192.168.2.1  │                 │  10.10.2.2  │
+│             │                 │             │                 │             │
+│             │                 │ Se3/0:      │                 │             │
+│             │                 │ 10.10.2.1   │                 │             │
+└─────┬───────┘                 └─────┬───────┘                 └─────┬───────┘
+      │                               │                               │
+      │ 🔌 Ethernet                   │ 🔌 Ethernet                   │ 🔌 Ethernet
+      ▼                               ▼                               ▼
+┌─────────────┐                 ┌─────────────┐                 ┌─────────────┐
+│ ⚡ SWITCH 1 │                 │ ⚡ SWITCH 2 │                 │ ⚡ SWITCH 3 │
+│             │                 │             │                 │             │
+└─────┬───────┘                 └─────┬───────┘                 └─────┬───────┘
+      │                               │                               │
+      │ 🔌 Câbles droits               │ 🔌 Câbles droits               │ 🔌 Câbles droits
+      ▼                               ▼                               ▼
+    📍 RÉSEAU 1                       📍 RÉSEAU 2                       📍 RÉSEAU 3
+  192.168.1.0/24                    192.168.2.0/24                    192.168.3.0/24
+┌─────────────┐                 ┌─────────────┐                 ┌─────────────┐
+│  🖥️ PC1     │                 │  💻 Laptop  │                 │  🖥️ PC9    │
+│192.168.1.194│                 │192.168.2.2  │                 │192.168.3.162│
+├─────────────┤                 ├─────────────┤                 ├─────────────┤
+│  🖥️ PC2     │                 │  🖥️ PC6    │                 │  🖥️ PC10   │
+│192.168.1.195│                 │192.168.2.3  │                 │192.168.3.163│
+├─────────────┤                 ├─────────────┤                 ├─────────────┤
+│  🖥️ PC3     │                 │  🖥️ PC7    │                 │  🖥️ PC11   │
+│192.168.1.196│                 │192.168.2.4  │                 │192.168.3.164│
+├─────────────┤                 ├─────────────┤                 └─────────────┘
+│  🖥️ PC4     │                 │  🖥️ PC8    │                 
+│192.168.1.197│                 │192.168.2.5  │                 
+├─────────────┤                 └─────────────┘                 
+│  🖥️ PC5     │                                                 
+│192.168.1.198│                                                 
+└─────────────┘                                                 
+
+                        🚪 PASSERELLES PAR DÉFAUT 🚪
+                        ═══════════════════════════
+            192.168.1.193                192.168.2.1                 192.168.3.161
+```
+
+## ⚙️ Configuration détaillée
+
+### 1. 🔷 Configuration des routeurs
+
+#### 🔷 R1 (Routeur 1)
+```cisco
+Router> enable
+Router# configure terminal
+Router(config)# hostname R1
+
+# 📡 Interface vers R2 (WAN)
+R1(config)# interface serial2/0
+R1(config-if)# ip address 10.10.0.1 255.255.255.252
+R1(config-if)# clock rate 64000
+R1(config-if)# no shutdown
+R1(config-if)# exit
+
+# 🔌 Interface LAN
+R1(config)# interface fastethernet0/0
+R1(config-if)# ip address 192.168.1.193 255.255.255.0
+R1(config-if)# no shutdown
+R1(config-if)# exit
+
+# 🛤️ Routes statiques
+R1(config)# ip route 192.168.2.0 255.255.255.0 10.10.0.2
+R1(config)# ip route 192.168.3.0 255.255.255.0 10.10.0.2
+R1(config)# ip route 10.10.2.0 255.255.255.252 10.10.0.2
+```
+
+#### 🔷 R2 (Routeur 2)
+```cisco
+Router> enable
+Router# configure terminal
+Router(config)# hostname R2
+
+# 📡 Interface vers R1
+R2(config)# interface serial2/0
+R2(config-if)# ip address 10.10.0.2 255.255.255.252
+R2(config-if)# no shutdown
+R2(config-if)# exit
+
+# 📡 Interface vers R3
+R2(config)# interface serial3/0
+R2(config-if)# ip address 10.10.2.1 255.255.255.252
+R2(config-if)# clock rate 64000
+R2(config-if)# no shutdown
+R2(config-if)# exit
+
+# 🔌 Interface LAN
+R2(config)# interface fastethernet0/0
+R2(config-if)# ip address 192.168.2.1 255.255.255.0
+R2(config-if)# no shutdown
+R2(config-if)# exit
+
+# 🛤️ Routes statiques
+R2(config)# ip route 192.168.1.0 255.255.255.0 10.10.0.1
+R2(config)# ip route 192.168.3.0 255.255.255.0 10.10.2.2
+```
+
+#### 🔷 R3 (Routeur 3)
+```cisco
+Router> enable
+Router# configure terminal
+Router(config)# hostname R3
+
+# 📡 Interface vers R2
+R3(config)# interface serial3/0
+R3(config-if)# ip address 10.10.2.2 255.255.255.252
+R3(config-if)# no shutdown
+R3(config-if)# exit
+
+# 🔌 Interface LAN
+R3(config)# interface fastethernet0/0
+R3(config-if)# ip address 192.168.3.161 255.255.255.0
+R3(config-if)# no shutdown
+R3(config-if)# exit
+
+# 🛤️ Routes statiques
+R3(config)# ip route 192.168.1.0 255.255.255.0 10.10.2.1
+R3(config)# ip route 192.168.2.0 255.255.255.0 10.10.2.1
+R3(config)# ip route 10.10.0.0 255.255.255.252 10.10.2.1
+```
+
+### 2. 🖥️ Configuration des PC
+
+#### 📍 Réseau 1 (PC1 à PC5)
+- **🏷️ IP** : 192.168.1.194 à 192.168.1.198
+- **🎭 Masque** : 255.255.255.0
+- **🚪 Passerelle** : 192.168.1.193
+
+#### 📍 Réseau 2 (Laptop + PC6 à PC8)
+- **🏷️ IP** : 192.168.2.2 à 192.168.2.5
+- **🎭 Masque** : 255.255.255.0
+- **🚪 Passerelle** : 192.168.2.1
+
+#### 📍 Réseau 3 (PC9 à PC11)
+- **🏷️ IP** : 192.168.3.162 à 192.168.3.164
+- **🎭 Masque** : 255.255.255.0
+- **🚪 Passerelle** : 192.168.3.161
+
+### 3. 📊 Adressage IP récapitulatif
+
+| 🏷️ Équipement | 🔌 Interface | 🌐 Adresse IP | 🎭 Masque | 📍 Réseau |
+|------------|-----------|------------|---------|---------|
+| 🔷 R1 | Se2/0 | 10.10.0.1 | /30 | 📡 Liaison R1-R2 |
+| 🔷 R1 | Fa0/0 | 192.168.1.193 | /24 | 🏠 LAN 1 |
+| 🔷 R2 | Se2/0 | 10.10.0.2 | /30 | 📡 Liaison R1-R2 |
+| 🔷 R2 | Se3/0 | 10.10.2.1 | /30 | 📡 Liaison R2-R3 |
+| 🔷 R2 | Fa0/0 | 192.168.2.1 | /24 | 🏠 LAN 2 |
+| 🔷 R3 | Se3/0 | 10.10.2.2 | /30 | 📡 Liaison R2-R3 |
+| 🔷 R3 | Fa0/0 | 192.168.3.161 | /24 | 🏠 LAN 3 |
+
+## 🚨 Problèmes rencontrés et solutions
+
+### ❌ Problème 1 : Les routeurs ne communiquent pas entre eux
+**🔍 Symptôme** : `ping` entre routeurs échoue  
+**🔧 Causes possibles** :
+- Interfaces non activées (`shutdown`)
+- `clock rate` non configuré sur les interfaces DCE
+- Mauvaise configuration IP
+
+**✅ Solution** :
+```cisco
+R1(config-if)# no shutdown
+R1(config-if)# clock rate 64000  # sur l'interface DCE
+```
+
+### ❌ Problème 2 : PC ne peut pas pinger sa passerelle
+**🔍 Symptôme** : `PC1 ping 192.168.1.193` échoue  
+**🔧 Causes possibles** :
+- Interface LAN du routeur non configurée
+- Mauvaise configuration IP du PC
+- Problème de câblage
+
+**✅ Solution** :
+1. ✔️ Vérifier la configuration de l'interface LAN du routeur
+2. ✔️ Vérifier la passerelle par défaut du PC
+3. ✔️ Vérifier les câbles (droits entre PC-Switch et Switch-Routeur)
+
+### ❌ Problème 3 : Communication inter-réseaux impossible
+**🔍 Symptôme** : 
+```
+C:\>ping 192.168.3.164
+Reply from 192.168.1.193: Destination host unreachable.
+```
+
+**🔧 Cause** : Routes statiques manquantes sur les routeurs
+
+**✅ Solution** : Configurer les routes statiques sur tous les routeurs pour qu'ils connaissent tous les réseaux distants.
+
+### ❌ Problème 4 : Erreur de configuration d'adressage initial
+**🔍 Symptôme** : Confusion dans le plan d'adressage  
+**🔧 Cause** : Utilisation non optimale des plages d'adresses
+
+**✅ Solution** : Revoir le plan d'adressage en utilisant des réseaux /30 pour les liaisons WAN et des réseaux /24 pour les LAN.
+
+## 🧪 Tests de validation
+
+### 1. 🏠 Test de connectivité locale
+```
+PC1> ping 192.168.1.193  # PC vers sa passerelle
+```
+
+### 2. 📡 Test de connectivité inter-routeurs
+```
+R1# ping 10.10.0.2       # R1 vers R2
+R1# ping 10.10.2.2       # R1 vers R3 (via R2)
+```
+
+### 3. 🌐 Test de connectivité inter-réseaux
+```
+PC1> ping 192.168.2.2    # PC1 vers PC du réseau 2
+PC1> ping 192.168.3.164  # PC1 vers PC11 du réseau 3
+```
+
+## 🔍 Commandes de diagnostic utiles
+
+```cisco
+# 📋 Afficher les interfaces
+show ip interface brief
+
+# 🛤️ Afficher la table de routage
+show ip route
+
+# ⚙️ Afficher la configuration
+show running-config
+
+# 📡 Test de connectivité
+ping [adresse_ip]
+
+# 🗺️ Tracer la route
+traceroute [adresse_ip]
+```
+
+## 💡 Points clés à retenir
+
+1. **🎭 Masques de sous-réseau** : /30 pour les liaisons point-à-point, /24 pour les LAN
+2. **⏰ Clock rate** : Obligatoire sur l'interface DCE des liaisons série
+3. **🛤️ Routes statiques** : Nécessaires pour que chaque routeur connaisse tous les réseaux
+4. **🚪 Passerelle par défaut** : Doit être configurée sur tous les PC
+5. **🔌 Activation des interfaces** : `no shutdown` sur toutes les interfaces utilisées
+
+## 🎉 Résultat final
+
+Une fois la configuration terminée, tous les PC de tous les réseaux peuvent communiquer entre eux, démontrant une interconnexion réussie des 3 routeurs avec routage statique.
+
+---
+
+![image](./screenshots/Ex8.png)
