@@ -653,7 +653,7 @@ Router# show running-config
 - L'importance des passerelles par défaut
 
 ![image](./screenshots/Ex5.png)
-# 🧪Exercice 6: Routage Statique entre deux Réseaux
+# 🧪 Exercice 6: Routage Statique entre deux Réseaux
 
 ## 📋 Description de l'exercice
 
@@ -817,5 +817,204 @@ Le routage statique est particulièrement adapté pour :
 Cet exercice démontre l'importance fondamentale du routage dans les réseaux informatiques et constitue une base solide pour comprendre les concepts plus avancés comme le routage dynamique (RIP, OSPF, EIGRP).
 
 ![image](./screenshots/Ex6.png)
-## Exo07
+# 🧪 Exercice 7: Configuration Réseau avec Deux Sous-Réseaux
+
+> Configuration de deux sous-réseaux distincts interconnectés via routeurs avec liaison série
+
+## 🎯 Objectif
+
+Mettre en place une architecture réseau comprenant :
+- **Deux sous-réseaux** distincts avec plusieurs équipements
+- **Routeurs interconnectés** via liaison série
+- **Communication inter-réseaux** fonctionnelle
+
+---
+
+## 🗂️ Topologie Réseau
+
+```
+    [Réseau 1 - 192.168.1.6/24]           [Réseau 2 - 192.168.2.1/24]
+             |                                        |
+    PC1 ─┐   |                             Laptop0 ─┐   |   
+    PC2 ─┤   |                             PC6 ─────┤   |   
+    PC3 ─┤ Switch1                         PC7 ─────┤ Switch2 
+    PC4 ─┤   |                             PC8 ─────┤   |   
+    PC5 ─┘   |                                     └─┤   |   
+             |                                       |   |   
+        Fa0/0|                                  Fa0/0|   
+             |                                       |   
+        [Routeur1] ←────── Se2/0 ────────→ [Routeur2]   
+     Fa0/0: 192.168.1.1       10.10.0.0/30       192.168.2.1 :Fa0/0
+     Se2/0: 10.10.0.1                             10.10.0.2 :Se2/0
+```
+
+---
+
+## 📋 Plan d'Adressage
+
+### 🏠 Réseau 1 (192.168.1.6/24)
+| Équipement | Interface | Adresse IP | Masque | Passerelle |
+|------------|-----------|------------|---------|------------|
+| 🖥️ **PC1** | Ethernet | `192.168.1.2` | `255.255.255.0` | `192.168.1.1` |
+| 🖥️ **PC2** | Ethernet | `192.168.1.3` | `255.255.255.0` | `192.168.1.1` |
+| 🖥️ **PC3** | Ethernet | `192.168.1.4` | `255.255.255.0` | `192.168.1.1` |
+| 🖥️ **PC4** | Ethernet | `192.168.1.5` | `255.255.255.0` | `192.168.1.1` |
+| 🖥️ **PC5** | Ethernet | `192.168.1.6` | `255.255.255.0` | `192.168.1.1` |
+| 🔀 **Switch1** | - | - | - | - |
+| 🛡️ **Routeur1** | Fa0/0 | `192.168.1.1` | `255.255.255.0` | - |
+| 🛡️ **Routeur1** | Se2/0 | `10.10.0.1` | `255.255.255.252` | - |
+
+### 🏢 Réseau 2 (192.168.2.1/24)
+| Équipement | Interface | Adresse IP | Masque | Passerelle |
+|------------|-----------|------------|---------|------------|
+| 💻 **Laptop0** | WiFi/Ethernet | `192.168.2.2` | `255.255.255.0` | `192.168.2.1` |
+| 🖥️ **PC6** | Ethernet | `192.168.2.3` | `255.255.255.0` | `192.168.2.1` |
+| 🖥️ **PC7** | Ethernet | `192.168.2.4` | `255.255.255.0` | `192.168.2.1` |
+| 🖥️ **PC8** | Ethernet | `192.168.2.5` | `255.255.255.0` | `192.168.2.1` |
+| 🔀 **Switch2** | - | - | - | - |
+| 🛡️ **Routeur2** | Fa0/0 | `192.168.2.1` | `255.255.255.0` | - |
+| 🛡️ **Routeur2** | Se2/0 | `10.10.0.2` | `255.255.255.252` | - |
+
+### 🔗 Liaison Inter-Routeurs (10.10.0.1/30)
+| Liaison | Réseau | Masque |
+|---------|---------|---------|
+| **Point-à-Point** | `10.10.0.0/30` | `255.255.255.252` |
+
+---
+
+## ⚙️ Étapes de Configuration
+
+### 1️⃣ Configuration des Équipements Terminaux
+
+#### 🖥️ Configuration PC (Exemple PC1)
+```bash
+# Configuration IP statique
+IP Address: 192.168.1.2
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.1.1
+DNS Server: 8.8.8.8 (optionnel)
+```
+
+#### 💻 Configuration Laptop0
+```bash
+# Configuration IP statique
+IP Address: 192.168.2.2
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.2.1
+DNS Server: 8.8.8.8 (optionnel)
+```
+
+### 2️⃣ Configuration Routeur 1
+
+```cisco
+Router(config)# hostname Routeur1
+Router(config)# interface FastEthernet0/0
+Router(config-if)# ip address 192.168.1.1 255.255.255.0
+Router(config-if)# no shutdown
+Router(config-if)# exit
+
+Router(config)# interface Serial2/0
+Router(config-if)# ip address 10.10.0.1 255.255.255.252
+Router(config-if)# clock rate 64000
+Router(config-if)# no shutdown
+Router(config-if)# exit
+
+# Configuration du routage statique
+Router(config)# ip route 192.168.2.0 255.255.255.0 10.10.0.2
+```
+
+### 3️⃣ Configuration Routeur 2
+
+```cisco
+Router(config)# hostname Routeur2
+Router(config)# interface FastEthernet0/0
+Router(config-if)# ip address 192.168.2.1 255.255.255.0
+Router(config-if)# no shutdown
+Router(config-if)# exit
+
+Router(config)# interface Serial2/0
+Router(config-if)# ip address 10.10.0.2 255.255.255.252
+Router(config-if)# no shutdown
+Router(config-if)# exit
+
+# Configuration du routage statique
+Router(config)# ip route 192.168.1.0 255.255.255.0 10.10.0.1
+```
+
+---
+
+## 🔍 Tests de Connectivité
+
+### ✅ Tests Locaux (Intra-réseau)
+```bash
+# Depuis PC1 vers PC5
+ping 192.168.1.6
+
+# Depuis Laptop0 vers PC8
+ping 192.168.2.5
+```
+
+### ✅ Tests Inter-réseaux
+```bash
+# Depuis PC1 vers Laptop0
+ping 192.168.2.2
+
+# Depuis PC8 vers PC1
+ping 192.168.1.2
+```
+
+### ✅ Test de la liaison série
+```bash
+# Depuis Routeur1 vers Routeur2
+ping 10.10.0.2
+
+# Depuis Routeur2 vers Routeur1
+ping 10.10.0.1
+```
+
+---
+
+## 🛠️ Dépannage
+
+### 🔧 Commandes de Diagnostic
+
+```cisco
+# Vérifier les interfaces
+show ip interface brief
+
+# Vérifier la table de routage
+show ip route
+
+# Vérifier la connectivité
+ping [adresse_ip_destination]
+
+# Vérifier les protocoles
+show protocols
+```
+
+### ❌ Problèmes Courants
+
+| Problème | Cause Possible | Solution |
+|----------|----------------|----------|
+| 🚫 Pas de ping local | Interface down | `no shutdown` |
+| 🚫 Pas de ping inter-réseau | Route manquante | Vérifier `ip route` |
+| 🚫 Liaison série HS | Clock rate manquant | Configurer `clock rate` |
+| 🚫 PC ne ping pas gateway | Mauvaise config IP | Vérifier IP/Masque/Gateway |
+
+---
+
+## 📊 Récapitulatif de l'Architecture
+
+- 🏠 **Réseau 1** : 192.168.1.6/24 (Passerelle: 192.168.1.1)
+- 🏢 **Réseau 2** : 192.168.2.1/24 (Passerelle: 192.168.2.1)
+- 🔗 **Liaison série** : 10.10.0.1/30 (10.10.0.1 ↔ 10.10.0.2)
+- 🛡️ **2 Routeurs** avec interfaces Fa0/0 et Se2/0
+- 🔀 **2 Switches** pour la connectivité locale
+- 🖥️ **8+ équipements** terminaux au total
+- ⚡ **Routage statique** pour la communication inter-réseaux
+
+---
+
+
+![image](./screenshots/Ex7.png)
 ## Exo08
