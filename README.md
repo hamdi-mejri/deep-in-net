@@ -7,7 +7,9 @@ Ce dossier contient une série d’exercices réalisés dans le cadre de notre a
 ---
 
 ## 🧪 Exercice 1 — Comprendre le câblage réseau
+### 🎯 Objectif de l’exercice :
 
+Tester la communication directe entre deux PC à l’aide d’un câble RJ-45 croisé. Comprendre l’usage des différents types de câbles et valider la connectivité avec un ping.
 ### 📘 Connaissances acquises
 
 #### 🔌 Qu'est-ce que le câble RJ-45 ?
@@ -68,6 +70,11 @@ Le câble RJ-45 (Registered Jack 45) est le connecteur standard utilisé pour le
 ---
 
 ## 🧪 Exercice 2 — Comprendre les équipements réseau : switch vs hub
+### 🎯 Objectif de l’exercice :
+
+Comparer le fonctionnement d’un hub et d’un switch dans un réseau local simple. Observer la gestion du trafic et l’impact sur les performances lors de la communication entre plusieurs PC.
+
+
 ### Schéma réseau
 
         +----------+                +----------+
@@ -152,6 +159,9 @@ Chaque PC est connecté au hub et au switch (séparément).
 ![image](./screenshots/Ex2.png)---
 
 ## 🧪 Exercice 3 — Comprendre les services et protocoles réseau
+### 🎯 Objectif de l’exercice :
+
+Configurer un réseau local avec plusieurs serveurs (DHCP, DNS, FTP, HTTP/HTTPS) et des clients connectés via un switch. Valider le bon fonctionnement des services réseau et la communication correcte entre les machines.
 
 ### 📘 Connaissances acquises
 
