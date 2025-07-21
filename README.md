@@ -27,25 +27,30 @@ Le câble RJ-45 (Registered Jack 45) est le connecteur standard utilisé pour le
 
 ---
 
+## 📊 Topologie réseau
+
+[PC0] 192.168.1.3 ↔ 192.168.1.4 [PC1] ← câble croisé
+
+[PC2] 192.168.13.81 ↔ 192.168.13.82 [PC3] ← câble croisé
+
+[PC4] 192.168.13.253 ↔ 192.168.13.254 [PC5] ← câble croisé
+
 ### 🛠️ Étapes réalisées
 
 1. Création d’un petit réseau simple entre deux PC.
 2. Utilisation d’un câble **RJ-45 croisé** pour relier directement deux PC.
-3. Utilisation d’un câble **RJ-45 droit** pour relier un PC à un switch.
-4. Observation du **signal de connexion** et des **LEDs d’activité**.
-5. Vérification de la connectivité à l’aide de la commande `ping`.
+3. Observation du **signal de connexion** et des **LEDs d’activité**.
+4. Vérification de la connectivité à l’aide de la commande `ping`.
 
 ---
 
 ### 📐 Architecture mise en place
 
 - **Dispositifs utilisés** :
-  - 2 ordinateurs (PC-PT)
-  - 1 switch (optionnel pour tests complémentaires)
+  - 6 ordinateurs (PC-PT)
+ 
 - **Câbles** :
-  - RJ-45 droit : PC ↔ Switch
   - RJ-45 croisé : PC ↔ PC
-- **Aucune configuration IP nécessaire** pour ce test matériel.
 
 ---
 
@@ -63,6 +68,17 @@ Le câble RJ-45 (Registered Jack 45) est le connecteur standard utilisé pour le
 ---
 
 ## 🧪 Exercice 2 — Comprendre les équipements réseau : switch vs hub
+### Schéma réseau
+
+        +----------+                +----------+
+        |   Hub    |                |  Switch  |
+        +----------+                +----------+
+        |  |  |  |  |              |  |  |  |  |
+       PC PC PC PC PC            PC PC PC PC PC
+
+Chaque PC est connecté au hub et au switch (séparément).
+
+
 
 ### 📘 Connaissances acquises
 
